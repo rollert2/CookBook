@@ -481,6 +481,29 @@ async function removeFromFeatured(featuredId, username) {
   return { status: 'Success' };
 }
 
+// ── MEAL BOX ──────────────────────────────────────────────────
+
+async function getMealBox() {
+  const data = await sbFetch('GET', 'meal_box', null, 'select=*&order=created_at.desc');
+  return {
+    status: 'Success',
+    recipes: (data || []).map(r => ({ ...r.recipe_data, mealBoxId: r.id, mealBoxAt: r.created_at })),
+    total: (data || []).length
+  };
+}
+
+async function addToMealBox(recipeData, username) {
+  if (username !== 'rollert2') return { status: 'Error', message: 'Not authorized' };
+  await sbFetch('POST', 'meal_box', { added_by: username, recipe_data: recipeData });
+  return { status: 'Success', message: `"${recipeData.title}" added to Meal Box!` };
+}
+
+async function removeFromMealBox(mealBoxId, username) {
+  if (username !== 'rollert2') return { status: 'Error', message: 'Not authorized' };
+  await sbFetch('DELETE', `meal_box?id=eq.${mealBoxId}`, null);
+  return { status: 'Success' };
+}
+
 // ── NUTRITION LOGGING ────────────────────────────────────────
 
 async function logNutritionEntry(username, entryData) {

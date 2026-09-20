@@ -89,3 +89,17 @@ async function removeChatRoomMember(roomId, username) {
   await sbFetch('PATCH', `chat_rooms?id=eq.${roomId}`, { members });
   return { status: 'Success' };
 }
+
+async function setChatRoomNotify(roomId, username, enabled) {
+  const room = await sbFetch('GET', 'chat_rooms', null, `id=eq.${roomId}&select=notify_members`);
+  const members = (room && room[0] && room[0].notify_members) || [];
+  let next = members;
+  if (enabled && !members.includes(username)) {
+    members.push(username);
+    next = members;
+  } else if (!enabled) {
+    next = members.filter(m => m !== username);
+  }
+  await sbFetch('PATCH', `chat_rooms?id=eq.${roomId}`, { notify_members: next });
+  return { status: 'Success' };
+}

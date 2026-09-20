@@ -945,6 +945,16 @@
       <div style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-faint);margin-bottom:8px;">🌿 In Season Now</div>
       <div id="seasonalIngredientsChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
     </div>
+    <!-- Meal box -->
+    <div id="mealBoxCard" onclick="toggleMealBox()" style="margin:12px 0;padding:16px 14px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;gap:14px;">
+      <div style="font-size:2em;">🥡</div>
+      <div style="flex:1;">
+        <div style="font-weight:800;font-size:0.95em;">Meal Box</div>
+        <div style="font-size:0.78em;color:var(--text-faint);line-height:1.5;margin-top:2px;">Curated meal box recipe cards. Browse and add any to your cookbook.</div>
+      </div>
+      <div style="font-size:1.3em;color:var(--text-faint);" id="mealBoxChevron">›</div>
+    </div>
+    <div id="mealBoxSection" style="display:none;margin:0 0 10px;"></div>
     <!-- Quick browse categories -->
     <div style="margin:18px 0 6px;">
       <div style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-faint);margin-bottom:10px;">Quick Browse</div>
@@ -1291,6 +1301,10 @@
         <div class="detail-action-b" onclick="openSharePanel()">
           <div class="detail-action-b-icon">📤</div>
           <div class="detail-action-b-label">Share</div>
+        </div>
+        <div class="detail-action-b" onclick="toggleMealBoxFromDetail()" id="mealBoxDetailBtn" style="display:none;">
+          <div class="detail-action-b-icon" id="mealBoxDetailIcon">🥡</div>
+          <div class="detail-action-b-label" id="mealBoxDetailLabel">Meal Box</div>
         </div>
         <div class="detail-action-b" onclick="openSourceUrlFromDetail()" id="sourceUrlDetailBtn">
           <div class="detail-action-b-icon">🌐</div>
@@ -2322,6 +2336,7 @@
         <button class="modal-back" onclick="closeChat()">← Back</button>
         <h2 id="chatRoomTitle">💬 Chat</h2>
         <button id="chatAdminBtn" onclick="toggleChatAdmin()" style="display:none;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);padding:7px 12px;border-radius:20px;font-size:0.78em;font-weight:600;cursor:pointer;font-family:inherit;">🛠 Rooms</button>
+        <button id="chatNotifyBtn" onclick="toggleChatRoomNotify()" style="display:none;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);padding:7px 10px;border-radius:20px;font-size:0.75em;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0;" title="Push notifications for this room">🔕</button>
       </div>
       <div class="chat-rooms-row" id="chatRoomsRow"></div>
       <div class="chat-admin-bar" id="chatAdminBar">
@@ -2466,6 +2481,36 @@
   let activeTagFilter = '';
   let journalSectionOpen = false;
 
+  // ═══ PUSH NOTIFICATIONS (OneSignal via Median) ═══
+  let pendingPushAction = null;
+
+  function applyPushAction(d) {
+    if (!d || !d.type) return;
+    try {
+      if (d.type === 'chat') {
+        openChat();
+      } else if (d.type === 'community_like' || d.type === 'community_comment') {
+        if (d.post_id) openCommunityDetail(d.post_id, 'recipe');
+        else switchTab('featured');
+      } else if (d.type === 'inbox' || d.type === 'dm' || d.type === 'follow' || d.type === 'follow_back') {
+        openProfile();
+      }
+    } catch (e) { console.error('push action error', e); }
+  }
+
+  // Called by the OneSignal plugin when a notification is tapped
+  function median_onesignal_push_opened(data) {
+    try {
+      const d = (data && (data.additionalData || (data.notification && data.notification.additionalData) || data.data || data)) || {};
+      pendingPushAction = d && d.type ? d : null;
+      if (currentUser) {
+        const a = pendingPushAction;
+        pendingPushAction = null;
+        setTimeout(() => applyPushAction(a), 600);
+      }
+    } catch (e) { console.error('push open error', e); }
+  }
+
   window.onload = function() {
     // Apply theme instantly to avoid flash
     const savedTheme = localStorage.getItem('rc_theme') || 'light';
@@ -2475,11 +2520,14 @@
     if (typeof median !== 'undefined' && median.android && median.android.swipeGestures) {
       median.android.swipeGestures.enable();
     }
-    // Request notification permission via Median JS bridge
-    if (typeof median !== 'undefined' && median.permissions) {
-      median.permissions.request(['Notifications']).then(res => {
-        console.log('Notification permission:', res);
-      }).catch(e => {});
+    // Register for push notifications via OneSignal (Median plugin)
+    if (typeof median !== 'undefined' && median.onesignal) {
+      if (median.onesignal.enableForegroundNotifications) {
+        median.onesignal.enableForegroundNotifications(true);
+      }
+      if (median.onesignal.register) {
+        median.onesignal.register();
+      }
     }
     // Track app usage for review prompts
     trackAppUsage();
@@ -2773,6 +2821,20 @@
       }
     }).catch(() => {});
 
+    // Register device for push notifications under this user (OneSignal external user ID)
+    getUserId(currentUser).then(uid => {
+      if (uid && typeof median !== 'undefined' && median.onesignal && median.onesignal.login) {
+        median.onesignal.login(uid).catch(() => {});
+      }
+    }).catch(() => {});
+
+    // Apply any pending push action (opened before sign-in completed)
+    if (pendingPushAction) {
+      const a = pendingPushAction;
+      pendingPushAction = null;
+      setTimeout(() => applyPushAction(a), 600);
+    }
+
     // ALWAYS ensure shopItems is loaded if not already
     if (!shopItems || shopItems.length === 0) {
       shopItems = JSON.parse(localStorage.getItem('shopItems_' + currentUser) || '[]');
@@ -2837,6 +2899,10 @@
     localStorage.removeItem('currentUser');
     currentUser = null; allRecipes = []; shopItems = [];
     activeCategories = new Set(['All']); currentSort = 'newest'; showFavsOnly = false;
+    // Unregister device from this user for push notifications
+    if (typeof median !== 'undefined' && median.onesignal && median.onesignal.logout) {
+      median.onesignal.logout().catch(() => {});
+    }
     // Close all open modals and panels
     document.querySelectorAll('.modal-overlay').forEach(m => { m.style.display = 'none'; m.classList.remove('active'); });
     document.querySelectorAll('.slide-panel').forEach(p => p.classList.remove('open'));
@@ -3328,8 +3394,8 @@
   function handleDuplicate() { addRecipe(currentUser, allRecipes[activeRecipeIndex]).then(res => { if (res.status === 'Success') { closeDetailsAnimated(); init(); showInterstitialAd(); } }); }
 
   // ── ALARM SOUND — see playAlarm and playAlarmTone below ──
-  function scheduleTimerNotification(key, label, seconds) { /* Requires OneSignal plugin — not yet configured */ }
-  function cancelTimerNotification(key) { /* Requires OneSignal plugin — not yet configured */ }
+  function scheduleTimerNotification(key, label, seconds) { /* Local notifications not available via Median OneSignal plugin; timers stay in-app */ }
+  function cancelTimerNotification(key) { /* Local notifications not available via Median OneSignal plugin; timers stay in-app */ }
 
   function hasActiveTimers() {
     return Object.entries(timerStates).some(([k, t]) => k !== '_recipeIdx' && (t.state === 'running' || t.state === 'alarm'));
@@ -6123,6 +6189,7 @@
     const title = document.getElementById('chatRoomTitle');
     if (title && room) title.textContent = (room.emoji || '💬') + ' ' + room.name;
     updateChatImageButton();
+    updateChatNotifyButton();
     loadChatMessages(roomId);
     clearChatPoll();
     chatPollInterval = setInterval(() => {
@@ -6238,6 +6305,31 @@
     await updateChatRoom(roomId, { allow_images: !room.allow_images }).catch(() => {});
     await loadChatRooms();
     updateChatImageButton();
+  }
+
+  // ── Room push notifications (opt-in for public rooms) ──
+  function updateChatNotifyButton() {
+    const btn = document.getElementById('chatNotifyBtn');
+    const room = chatRooms.find(r => r.id === activeChatRoomId);
+    if (!btn || !room) { if (btn) btn.style.display = 'none'; return; }
+    btn.style.display = 'inline-block';
+    if (room.is_private) {
+      btn.textContent = '🔔 On for members';
+      btn.style.opacity = '0.6';
+    } else {
+      const on = (room.notify_members || []).includes(currentUser);
+      btn.textContent = on ? '🔔 Notify on' : '🔕 Notify off';
+      btn.style.opacity = '1';
+    }
+  }
+
+  async function toggleChatRoomNotify() {
+    const room = chatRooms.find(r => r.id === activeChatRoomId);
+    if (!room || room.is_private) return;
+    const on = (room.notify_members || []).includes(currentUser);
+    await setChatRoomNotify(activeChatRoomId, currentUser, !on).catch(() => {});
+    await loadChatRooms();
+    updateChatNotifyButton();
   }
 
   // ── Message removal ──
@@ -8540,6 +8632,122 @@
     runDiscoverSearch();
   }
 
+  // ═══ MEAL BOX ═══
+  let mealBoxRecipes = [];
+
+  function toggleMealBox() {
+    const section = document.getElementById('mealBoxSection');
+    const chevron = document.getElementById('mealBoxChevron');
+    if (section.style.display === 'block') {
+      section.style.display = 'none';
+      if (chevron) chevron.textContent = '›';
+      return;
+    }
+    if (chevron) chevron.textContent = '⌄';
+    loadMealBox();
+  }
+
+  function loadMealBox() {
+    const section = document.getElementById('mealBoxSection');
+    section.style.display = 'block';
+    section.innerHTML = '<div class="ai-status" style="display:block;"><div class="spinner"></div><div class="status-text">Loading Meal Box...</div></div>';
+    getMealBox().then(res => {
+      if (res.status !== 'Success') { section.innerHTML = '<div class="discover-empty">❌ Could not load Meal Box.</div>'; return; }
+      mealBoxRecipes = res.recipes || [];
+      renderMealBoxGrid();
+    }).catch(() => { section.innerHTML = '<div class="discover-empty">❌ Could not load Meal Box.</div>'; });
+  }
+
+  function renderMealBoxGrid() {
+    const section = document.getElementById('mealBoxSection');
+    if (mealBoxRecipes.length === 0) {
+      section.innerHTML = '<div class="empty-state"><div class="empty-icon">🥡</div><p>No Meal Box recipes yet.</p></div>';
+      return;
+    }
+    const isAdmin = currentUser === 'rollert2';
+    const cards = mealBoxRecipes.map((r, i) => {
+      const hasImg = r.image && r.image.trim();
+      const imgContent = hasImg
+        ? '<img src="' + r.image + '" loading="lazy" onload="this.classList.remove(\'loading\')" class="loading"><div class="card-img-gradient"></div><div class="card-category-overlay">' + r.category + '</div>'
+        : '<div class="card-placeholder">' + r.title.charAt(0) + '</div>';
+      const alreadyHave = allRecipes.some(ur => ur.title === r.title);
+      const actionBtn = alreadyHave
+        ? '<button style="width:100%;padding:9px;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-faint);border-radius:var(--radius-sm);font-size:0.75em;font-weight:600;cursor:default;font-family:inherit;">✓ In your cookbook</button>'
+        : '<button onclick="importMealBoxRecipe(' + i + ')" style="width:100%;padding:9px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--radius-sm);font-size:0.75em;font-weight:700;cursor:pointer;font-family:inherit;">+ Add to Cookbook</button>';
+      const removeBtn = isAdmin ? '<button onclick="removeMealBoxRecipe(\'' + r.mealBoxId + '\')" style="width:100%;padding:7px;background:rgba(224,85,85,0.1);border:1px solid rgba(224,85,85,0.3);color:var(--red);border-radius:var(--radius-sm);font-size:0.72em;font-weight:600;cursor:pointer;margin-top:4px;font-family:inherit;">Remove</button>' : '';
+      return '<div class="glass-card" style="animation-delay:' + (i*0.025) + 's;cursor:default;">' +
+        '<div class="card-img-wrap">' + imgContent + '</div>' +
+        '<div class="card-info">' +
+        (hasImg ? '' : '<div style="font-size:0.6em;color:var(--gold);text-transform:uppercase;font-weight:700;letter-spacing:0.8px;margin-bottom:2px;">' + r.category + '</div>') +
+        '<div class="card-title">' + r.title + '</div>' +
+        '<div class="card-footer">' + (r.cookTime ? '<span class="card-time">⏱ ' + r.cookTime + '</span>' : '') + (r.rating ? '<span class="card-rating">★ ' + r.rating + '</span>' : '') + '</div>' +
+        '<div style="margin-top:8px;">' + actionBtn + removeBtn + '</div>' +
+        '</div></div>';
+    }).join('');
+    section.innerHTML =
+      '<div style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:8px;">🥡 Meal Box Recipes</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' + cards + '</div>';
+  }
+
+  function importMealBoxRecipe(idx) {
+    const r = mealBoxRecipes[idx];
+    const btn = document.querySelectorAll('#mealBoxSection .glass-card')[idx]?.querySelector('button');
+    if (btn) { btn.textContent = 'Adding...'; btn.disabled = true; }
+    addRecipe(currentUser, r).then(res => {
+      if (res.status === 'Success') { init(); loadMealBox(); }
+      else { if (btn) { btn.textContent = '+ Add to Cookbook'; btn.disabled = false; } rcAlert(res.message, {icon:'⚠️'}); }
+    });
+  }
+
+  async function removeMealBoxRecipe(mealBoxId) {
+    if (!await rcConfirm('Remove this recipe from Meal Box?', {icon:'🥡',confirmText:'Remove',danger:true})) return;
+    removeFromMealBox(mealBoxId, currentUser).then(res => {
+      if (res.status === 'Success') loadMealBox();
+    });
+  }
+
+  function updateMealBoxDetailButton(r) {
+    const btn = document.getElementById('mealBoxDetailBtn');
+    const icon = document.getElementById('mealBoxDetailIcon');
+    const label = document.getElementById('mealBoxDetailLabel');
+    if (!btn || !r || !r.title) return;
+    getMealBox().then(res => {
+      const inBox = (res.recipes || []).some(mb => mb.title === r.title);
+      btn.dataset.inMealBox = inBox ? '1' : '0';
+      if (icon) icon.textContent = inBox ? '🗑' : '🥡';
+      if (label) label.textContent = inBox ? 'Remove' : 'Meal Box';
+    }).catch(() => {});
+  }
+
+  function toggleMealBoxFromDetail() {
+    const btn = document.getElementById('mealBoxDetailBtn');
+    const inBox = btn && btn.dataset.inMealBox === '1';
+    if (inBox) removeFromMealBoxFromDetail();
+    else addToMealBoxFromDetail();
+  }
+
+  function addToMealBoxFromDetail() {
+    const r = allRecipes[activeRecipeIndex];
+    if (!r) return;
+    addToMealBox(r, currentUser).then(res => {
+      if (res.status === 'Success') { rcAlert(res.message, {icon:'🥡'}); updateMealBoxDetailButton(r); }
+      else rcAlert(res.message, {icon:'⚠️'});
+    });
+  }
+
+  async function removeFromMealBoxFromDetail() {
+    const r = allRecipes[activeRecipeIndex];
+    if (!r) return;
+    const res = await getMealBox();
+    const entry = (res.recipes || []).find(mb => mb.title === r.title);
+    if (!entry) { rcAlert('This recipe is not in the Meal Box.', {icon:'⚠️'}); updateMealBoxDetailButton(r); return; }
+    if (!await rcConfirm('Remove this recipe from Meal Box?', {icon:'🥡',confirmText:'Remove',danger:true})) return;
+    removeFromMealBox(entry.mealBoxId, currentUser).then(rr => {
+      if (rr.status === 'Success') { rcAlert('Removed from Meal Box.', {icon:'🥡'}); updateMealBoxDetailButton(r); }
+      else rcAlert(rr.message, {icon:'⚠️'});
+    });
+  }
+
   // ═══ SERVINGS SLIDER ═══
   function onServingsSlider(val) {
     const scale = parseFloat(val);
@@ -8679,6 +8887,17 @@
       const hasUrl = r.sourceUrl && r.sourceUrl.trim();
       srcDetailBtn.style.opacity = hasUrl ? '1' : '0.35';
       srcDetailBtn.style.pointerEvents = hasUrl ? '' : 'none';
+    }
+
+    // Show/hide the Meal Box admin action button
+    const mealBoxBtn = document.getElementById('mealBoxDetailBtn');
+    if (mealBoxBtn) {
+      if (currentUser === 'rollert2') {
+        mealBoxBtn.style.display = '';
+        updateMealBoxDetailButton(r);
+      } else {
+        mealBoxBtn.style.display = 'none';
+      }
     }
 
     // Style B hero
