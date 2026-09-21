@@ -103,3 +103,21 @@ async function setChatRoomNotify(roomId, username, enabled) {
   await sbFetch('PATCH', `chat_rooms?id=eq.${roomId}`, { notify_members: next });
   return { status: 'Success' };
 }
+
+async function getChatReactions(messageIds) {
+  if (!messageIds || messageIds.length === 0) return [];
+  const data = await sbFetch('GET', 'chat_reactions', null, `message_id=in.(${messageIds.join(',')})&select=*&order=created_at.asc`).catch(() => []);
+  return data || [];
+}
+
+async function toggleChatReaction(messageId, username, emoji) {
+  const userId = await getUserId(username);
+  if (!userId) return { status: 'Error' };
+  const existing = await sbFetch('GET', 'chat_reactions', null, `message_id=eq.${messageId}&user_id=eq.${userId}&emoji=eq.${encodeURIComponent(emoji)}&select=id`).catch(() => []);
+  if (existing && existing.length > 0) {
+    await sbFetch('DELETE', `chat_reactions?id=eq.${existing[0].id}`, null);
+  } else {
+    await sbFetch('POST', 'chat_reactions', { message_id: messageId, user_id: userId, username, emoji });
+  }
+  return { status: 'Success' };
+}
