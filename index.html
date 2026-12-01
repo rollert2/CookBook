@@ -21,6 +21,8 @@
   <script src="profile-management.js"></script>
   <script src="recipe-management.js"></script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="beta.css">
+  <script src="beta.js"></script>
   <style>
     /* ── TRANSITIONS ── */
     .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:200; overflow-y:auto; opacity:0; transform:translateX(100%); transition:opacity 0.15s ease, transform 0.15s ease; }
@@ -3446,7 +3448,7 @@
     if (timerStates[key]) { clearInterval(timerStates[key].interval); delete timerStates[key]; }
     cancelTimerNotification(key);
     const btn = document.getElementById('t-btn-' + key);
-    if (btn) { btn.className = 'timer-btn'; btn.innerHTML = '⏱ Timer'; }
+    if (btn) { btn.className = 'timer-btn'; btn.innerHTML = timerLabel('clock', 'Timer'); }
     renderGlobalTimerBar();
   }
 
@@ -3456,7 +3458,7 @@
     clearInterval(t.interval); t.state = 'paused';
     cancelTimerNotification(key);
     const btn = document.getElementById('t-btn-' + key);
-    if (btn) { btn.className = 'timer-btn'; btn.innerHTML = 'Resume: ' + Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0'); }
+    if (btn) { btn.className = 'timer-btn'; btn.innerHTML = (isBeta() ? icon('clock') + ' ' : '') + 'Resume: ' + Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0'); }
     renderGlobalTimerBar();
   }
 
@@ -3470,11 +3472,11 @@
     t.interval = setInterval(() => {
       t.rem--;
       const display = Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0');
-      if (btn) btn.innerHTML = '⏱ ' + display;
+      if (btn) btn.innerHTML = timerLabel('clock', display);
       renderGlobalTimerBar();
       if (t.rem <= 0) {
         clearInterval(t.interval); t.state = 'alarm';
-        if (btn) { btn.className = 'timer-btn alarm'; btn.innerHTML = '🔊 TIME UP!'; }
+        if (btn) { btn.className = 'timer-btn alarm'; btn.innerHTML = timerLabel('bell', isBeta() ? 'Time up' : 'TIME UP!'); }
         playAlarm();
         renderGlobalTimerBar();
       }
@@ -3490,7 +3492,7 @@
     const origSec = t.origSec || t.rem;
     delete timerStates[key];
     const btn = document.getElementById('t-btn-' + key);
-    if (btn) { btn.className = 'timer-btn'; btn.innerHTML = '⏱ Start ' + (origSec>=60 ? Math.floor(origSec/60)+' min' : origSec+' sec'); }
+    if (btn) { btn.className = 'timer-btn'; btn.innerHTML = timerLabel('clock', 'Start ' + (origSec>=60 ? Math.floor(origSec/60)+' min' : origSec+' sec')); }
     renderGlobalTimerBar();
   }
 
@@ -3501,7 +3503,7 @@
     if (t.state === 'running') {
       clearInterval(t.interval); t.state = 'paused';
       cancelTimerNotification(i);
-      btn.innerHTML = 'Resume: ' + Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0');
+      btn.innerHTML = (isBeta() ? icon('clock') + ' ' : '') + 'Resume: ' + Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0');
       btn.className = 'timer-btn';
     } else {
       t.state = 'running'; btn.className = 'timer-btn running';
@@ -3509,11 +3511,11 @@
       t.interval = setInterval(() => {
         t.rem--;
         const display = Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0');
-        btn.innerHTML = '⏱ ' + display;
+        btn.innerHTML = timerLabel('clock', display);
         renderGlobalTimerBar();
         if (t.rem <= 0) {
           clearInterval(t.interval); t.state = 'alarm';
-          btn.className = 'timer-btn alarm'; btn.innerHTML = '🔊 TIME UP!';
+          btn.className = 'timer-btn alarm'; btn.innerHTML = timerLabel('bell', isBeta() ? 'Time up' : 'TIME UP!');
           playAlarm();
           renderGlobalTimerBar();
         }
@@ -3527,7 +3529,7 @@
     cancelTimerNotification(i);
     delete timerStates[i];
     const btn = document.getElementById('t-btn-' + i);
-    if (btn) { btn.innerHTML = '⏱ Start ' + (s>=60 ? Math.floor(s/60)+' min' : s+' sec'); btn.className = 'timer-btn'; }
+    if (btn) { btn.innerHTML = timerLabel('clock', 'Start ' + (s>=60 ? Math.floor(s/60)+' min' : s+' sec')); btn.className = 'timer-btn'; }
     renderGlobalTimerBar();
   }
 
@@ -3759,11 +3761,14 @@
       const cookBtnHtml = isOwn
         ? '<button class="rotd-cook-btn" onclick="openDetails(' + globalIdx + ')">Cook Today</button>'
         : '<button class="rotd-cook-btn" onclick="addRecipeFromPublicLink(\'' + r.id + '\',\'' + currentUser + '\').then(res=>{if(res.status===\'Success\'){dismissRotd({stopPropagation:()=>{}});init().then(()=>{const idx=allRecipes.findIndex(x=>x.id===\'' + r.id + '\');if(idx>=0)openDetails(idx);})}})">+ Add & Cook</button>';
+      const placeholderHtml = isBeta() ? icon('utensils') : '\uD83C\uDF7D\uFE0F';
       const imgHtml = recipe.image
         ? '<img src="' + recipe.image + '" class="rotd-img"><div class="rotd-gradient"></div>'
-        : '<div class="rotd-img-placeholder">🍽️</div>';
+        : '<div class="rotd-img-placeholder">' + placeholderHtml + '</div>';
       const excerpt = recipe.notes ? '<div style="font-size:0.78em;color:rgba(255,255,255,0.65);margin-top:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + recipe.notes.slice(0,120) + '</div>' : '';
-      rotdEl.innerHTML = '<div class="rotd-card"><div style="position:relative;">' + imgHtml + '</div><button class="rotd-dismiss" onclick="dismissRotd(event)">✕</button><div class="rotd-body"><div class="rotd-info"><div class="rotd-label">⭐ Recipe of the Day</div><div class="rotd-title">' + recipe.title + '</div><div class="rotd-meta">' + recipe.category + (recipe.cookTime ? ' · ⏱ ' + recipe.cookTime : '') + '</div>' + excerpt + '</div>' + cookBtnHtml + '</div></div>';
+      const rotdLabel = isBeta() ? 'Recipe of the day' : '\u2B50 Recipe of the Day';
+      const rotdTime = recipe.cookTime ? (isBeta() ? ' \u00B7 ' + icon('clock') + ' ' + recipe.cookTime : ' \u00B7 \u23F1 ' + recipe.cookTime) : '';
+      rotdEl.innerHTML = '<div class="rotd-card"><div style="position:relative;">' + imgHtml + '</div><button class="rotd-dismiss" onclick="dismissRotd(event)">\u2715</button><div class="rotd-body"><div class="rotd-info"><div class="rotd-label">' + rotdLabel + '</div><div class="rotd-title">' + recipe.title + '</div><div class="rotd-meta">' + recipe.category + rotdTime + '</div>' + excerpt + '</div>' + cookBtnHtml + '</div></div>';
     } catch(e) { rotdEl.innerHTML = ''; }
   }
 
@@ -9022,18 +9027,18 @@
     }
 
     const timeEl = document.getElementById('detailTimeB');
-    if (r.cookTime) { timeEl.style.display = ''; timeEl.textContent = '⏱ ' + r.cookTime; } else timeEl.style.display = 'none';
+    if (r.cookTime) { timeEl.style.display = ''; timeEl.innerHTML = (isBeta() ? icon('clock') + ' ' : '\u23F1 ') + r.cookTime; } else timeEl.style.display = 'none';
 
     const servingsEl = document.getElementById('detailServingsB');
-    if (r.servings) { servingsEl.style.display = ''; servingsEl.textContent = '👤 ' + r.servings; } else servingsEl.style.display = 'none';
+    if (r.servings) { servingsEl.style.display = ''; servingsEl.innerHTML = (isBeta() ? icon('users') + ' ' : '\uD83D\uDC64 ') + r.servings; } else servingsEl.style.display = 'none';
 
     const ratingEl = document.getElementById('detailRatingB');
-    if (r.rating) { ratingEl.style.display = ''; ratingEl.textContent = '★ ' + r.rating + '/10'; } else ratingEl.style.display = 'none';
+    if (r.rating) { ratingEl.style.display = ''; ratingEl.innerHTML = (isBeta() ? icon('star') + ' ' : '\u2605 ') + r.rating + '/10'; } else ratingEl.style.display = 'none';
 
     // Fav button
     const favIcon = document.getElementById('favBtnB');
     favIcon.classList.toggle('fav-active', r.favourite);
-    favIcon.textContent = r.favourite ? '★' : '⭐';
+    favIcon.innerHTML = isBeta() ? icon(r.favourite ? 'starFill' : 'star') : (r.favourite ? '\u2605' : '\u2B50');
 
     // Rating track
     const cur = parseInt(r.rating) || 0;
@@ -9050,7 +9055,10 @@
     document.getElementById('ingredientsList').innerHTML = ings.map((ing, _ii) => {
       const isHeader = ing.endsWith(':');
       if (isHeader) {
-        return '<div class="ingredient-line" style="font-weight:700;color:var(--gold);font-size:0.82em;text-transform:uppercase;letter-spacing:0.5px;margin-top:8px;padding-bottom:2px;border-bottom:none;">' + decodeHtml(ing) + '</div>';
+        const headerStyle = isBeta()
+          ? 'font-weight:600;color:var(--text-dim);font-size:0.82em;margin-top:10px;padding-bottom:2px;border-bottom:none;'
+          : 'font-weight:700;color:var(--gold);font-size:0.82em;text-transform:uppercase;letter-spacing:0.5px;margin-top:8px;padding-bottom:2px;border-bottom:none;';
+        return '<div class="ingredient-line" style="' + headerStyle + '">' + decodeHtml(ing) + '</div>';
       }
       const scaled = decodeHtml(convertIngredientUnits(scaleIngredientLine(ing, currentScale), _unitPref));
       const escIngredient = scaled.replace(/'/g, "\\'");
@@ -9058,8 +9066,10 @@
       div.className = 'ingredient-line';
       div.style.display = 'flex';
       div.style.alignItems = 'center';
-      div.innerHTML = '<div onclick="event.preventDefault();event.stopPropagation();openQuickAddModal(\'' + escIngredient + '\')" style="cursor:pointer;margin-right:4px;font-size:1.1em;z-index:100;padding:4px;color:var(--gold);">🛒</div>' +
-        '<div onclick="event.preventDefault();event.stopPropagation();showSubstitution(this,\'' + escIngredient + '\')" style="cursor:pointer;margin-right:6px;font-size:0.9em;z-index:100;padding:4px;color:var(--text-faint);opacity:0.6;">🔄</div><div class="ingredient-line-dot"></div><span>' + scaled + '</span>';
+      const addIcon = isBeta() ? icon('cart') : '\uD83D\uDED2';
+      const swapIcon = isBeta() ? icon('refresh') : '\uD83D\uDD04';
+      div.innerHTML = '<div onclick="event.preventDefault();event.stopPropagation();openQuickAddModal(\'' + escIngredient + '\')" style="cursor:pointer;margin-right:4px;font-size:1.1em;z-index:100;padding:4px;color:var(--gold);">' + addIcon + '</div>' +
+        '<div onclick="event.preventDefault();event.stopPropagation();showSubstitution(this,\'' + escIngredient + '\')" style="cursor:pointer;margin-right:6px;font-size:0.9em;z-index:100;padding:4px;color:var(--text-faint);opacity:0.6;">' + swapIcon + '</div><div class="ingredient-line-dot"></div><span>' + scaled + '</span>';
       return div.outerHTML;    }).join('');
 
     // Init servings slider
@@ -9076,7 +9086,7 @@
       const time = step.match(/(\d+)\s*(min|sec|minute|second)/i);
       if (time) {
         const sec = time[2].toLowerCase().includes('min') ? parseInt(time[1])*60 : parseInt(time[1]);
-        html += '<div class="timer-container"><button id="t-btn-' + i + '" class="timer-btn" onclick="handleTimer(' + i + ',' + sec + ')">⏱ Start ' + time[1] + ' ' + time[2] + '</button><button class="timer-reset" onclick="resetTimer(' + i + ',' + sec + ')">↺</button></div>';
+        html += '<div class="timer-container"><button id="t-btn-' + i + '" class="timer-btn" onclick="handleTimer(' + i + ',' + sec + ')">' + timerLabel('clock', 'Start ' + time[1] + ' ' + time[2]) + '</button><button class="timer-reset" onclick="resetTimer(' + i + ',' + sec + ')">' + (isBeta() ? icon('refresh') : '\u21BA') + '</button></div>';
       }
       html += '</div></div>'; return html;
     }).join('');
@@ -9091,15 +9101,15 @@
       const iconSpan = cookedBtn.querySelector('span:first-child');
       const textSpan = cookedBtn.querySelector('span:last-child');
       if (r.lastCooked) {
-        if (iconSpan) iconSpan.textContent = '✅';
-        if (textSpan) textSpan.textContent = 'COOKED!';
-        cookedBtn.style.background = 'rgba(76,175,125,0.15)';
-        cookedBtn.style.color = '#4caf7d';
+        if (iconSpan) iconSpan.innerHTML = isBeta() ? icon('check') : '\u2705';
+        if (textSpan) textSpan.textContent = isBeta() ? 'Cooked' : 'COOKED!';
+        cookedBtn.style.background = isBeta() ? 'rgba(90,168,124,0.14)' : 'rgba(76,175,125,0.15)';
+        cookedBtn.style.color = isBeta() ? 'var(--green)' : '#4caf7d';
       } else {
-        if (iconSpan) iconSpan.textContent = '✅';
-        if (textSpan) textSpan.textContent = 'I COOKED THIS MEAL';
-        cookedBtn.style.background = 'var(--gold)';
-        cookedBtn.style.color = 'var(--bg)';
+        if (iconSpan) iconSpan.innerHTML = isBeta() ? icon('check') : '\u2705';
+        if (textSpan) textSpan.textContent = isBeta() ? 'I cooked this' : 'I COOKED THIS MEAL';
+        cookedBtn.style.background = isBeta() ? 'var(--accent)' : 'var(--gold)';
+        cookedBtn.style.color = isBeta() ? '#fff' : 'var(--bg)';
       }
     }
     // Reset journal state
@@ -9119,23 +9129,23 @@
         if (!btn) return;
         if (t.state === 'running') {
           btn.className = 'timer-btn running';
-          btn.innerHTML = '⏱ ' + Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0');
+          btn.innerHTML = timerLabel('clock', Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0'));
           clearInterval(t.interval);
           t.interval = setInterval(() => {
             t.rem--;
-            btn.innerHTML = '⏱ ' + Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0');
+            btn.innerHTML = timerLabel('clock', Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0'));
             renderGlobalTimerBar();
             if (t.rem <= 0) {
               clearInterval(t.interval); t.state = 'alarm';
-              btn.className = 'timer-btn alarm'; btn.innerHTML = '🔊 TIME UP!';
+              btn.className = 'timer-btn alarm'; btn.innerHTML = timerLabel('bell', isBeta() ? 'Time up' : 'TIME UP!');
               playAlarm(); renderGlobalTimerBar();
             }
           }, 1000);
         } else if (t.state === 'paused') {
           btn.className = 'timer-btn';
-          btn.innerHTML = 'Resume: ' + Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0');
+          btn.innerHTML = (isBeta() ? icon('clock') + ' ' : '') + 'Resume: ' + Math.floor(t.rem/60) + ':' + (t.rem%60).toString().padStart(2,'0');
         } else if (t.state === 'alarm') {
-          btn.className = 'timer-btn alarm'; btn.innerHTML = '🔊 TIME UP!';
+          btn.className = 'timer-btn alarm'; btn.innerHTML = timerLabel('bell', isBeta() ? 'Time up' : 'TIME UP!');
         }
       });
     });

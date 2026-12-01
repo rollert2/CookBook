@@ -1,0 +1,126 @@
+/* ═══ BETA (UNSLOP) THEME - every rule scoped to body.beta ═══ */
+
+body.beta {
+  --bg:#141211; --surface:#1d1a18; --surface2:#272320;
+  --glass:rgba(255,255,255,0.035); --glass-border:rgba(255,255,255,0.09);
+  --gold:#c4472e; --gold-dim:rgba(196,71,46,0.14);
+  --text:#f3ede6; --text-dim:#a79d92; --text-faint:#6f675e;
+  --red:#e0604f; --green:#5aa87c;
+  --radius:14px; --radius-sm:8px;
+  --header-bg:#141211; --nav-bg:rgba(20,18,17,0.96); --modal-header-bg:rgba(20,18,17,0.98);
+  --card-gradient:transparent;
+  --accent:#c4472e; --accent-soft:rgba(196,71,46,0.13);
+  --font-display:Georgia,'Iowan Old Style','Times New Roman',serif;
+}
+body.beta.light-mode {
+  --bg:#faf7f1; --surface:#ffffff; --surface2:#f1ece2;
+  --glass:rgba(0,0,0,0.03); --glass-border:rgba(36,31,27,0.10);
+  --gold:#a63a24; --gold-dim:rgba(196,71,46,0.10);
+  --text:#241f1b; --text-dim:#6b6157; --text-faint:#9a9084;
+  --red:#c8402f; --green:#3f8f63;
+  --header-bg:#faf7f1; --nav-bg:rgba(250,247,241,0.97); --modal-header-bg:rgba(250,247,241,0.99);
+  --card-gradient:transparent;
+  --accent:#c4472e; --accent-soft:rgba(196,71,46,0.10);
+}
+
+/* inline SVG line icons */
+body.beta .bic { width:1em; height:1em; vertical-align:-0.14em; flex-shrink:0; }
+
+/* ── chrome ── */
+body.beta .app-header { border-bottom:1px solid var(--glass-border); }
+body.beta .global-timer-bar { border-bottom-color:var(--accent); }
+body.beta .user-badge { background:var(--glass); border-color:var(--glass-border); color:var(--text-dim); }
+body.beta .user-badge-avatar { background:var(--accent); color:#fff; }
+body.beta .icon-btn.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+body.beta .search-wrap input:focus { border-color:var(--accent); }
+body.beta .search-icon { color:var(--text-faint); }
+body.beta .login-input:focus { border-color:var(--accent); }
+
+/* ── chips / sort pills -> quiet text tabs with a rolling-pin underline ── */
+body.beta .chip, body.beta .sort-chip, body.beta .sort-filter-btn {
+  background:transparent; border:1px solid transparent; border-radius:8px;
+  color:var(--text-dim); padding:6px 11px; position:relative; transition:color 0.15s;
+}
+body.beta .chip.active, body.beta .sort-chip.active {
+  background:transparent; border-color:transparent; color:var(--text); font-weight:600;
+}
+body.beta .chip.active::after, body.beta .sort-chip.active::after {
+  content:''; position:absolute; left:11px; right:11px; bottom:2px; height:3px; border-radius:2px; background:var(--accent);
+}
+body.beta .sort-filter-btn.active { background:transparent; border-color:transparent; color:var(--text); font-weight:600; }
+body.beta .sort-filter-btn.active::after {
+  content:''; position:absolute; left:12px; right:12px; bottom:2px; height:3px; border-radius:2px; background:var(--accent);
+}
+body.beta .sort-option.active { color:var(--accent); }
+
+/* ── bottom nav ── */
+body.beta .nav-tab { position:relative; color:var(--text-faint); }
+body.beta .nav-tab.active { color:var(--text); }
+body.beta .nav-tab.active::after { content:''; position:absolute; bottom:6px; left:50%; transform:translateX(-50%); width:18px; height:3px; border-radius:2px; background:var(--accent); }
+body.beta .nav-tab .nav-icon { font-size:1.25em; }
+
+/* ── recipe cards ── */
+body.beta .glass-card { background:var(--surface); border:1px solid var(--glass-border); border-radius:14px; box-shadow:none; animation:none; }
+body.beta .glass-card:active { transform:scale(0.985); border-color:var(--glass-border); }
+body.beta .card-img-gradient { display:none; }
+body.beta .card-category-overlay { display:none; }
+body.beta .card-placeholder { color:var(--text-faint); opacity:1; font-weight:600; font-family:var(--font-display); }
+body.beta .card-info { padding:12px 14px 14px; gap:5px; }
+body.beta .card-title { font-weight:600; letter-spacing:0; }
+body.beta .card-meta { font-size:0.72em; color:var(--text-faint); line-height:1.6; }
+body.beta .card-footer { gap:10px; }
+body.beta .card-time, body.beta .card-collection { color:var(--text-faint); }
+body.beta .card-rating { background:transparent; border:none; color:var(--text-dim); padding:0; font-weight:500; }
+body.beta .card-difficulty.easy, body.beta .card-difficulty.medium, body.beta .card-difficulty.hard {
+  background:transparent; color:var(--text-faint); padding:0; font-weight:600; letter-spacing:0;
+}
+body.beta .fav-badge { background:rgba(0,0,0,0.45); color:#fff; border-radius:50%; width:26px; height:26px; font-size:0.8em; }
+body.beta .add-slot-card { border:1.5px dashed var(--glass-border); }
+
+/* ── recipe of the day ── */
+body.beta .rotd-card { border:1px solid var(--glass-border); }
+body.beta .rotd-gradient { display:none; }
+body.beta .rotd-img-placeholder { background:var(--surface2); color:var(--text-faint); }
+body.beta .rotd-label { color:var(--text-faint); text-transform:none; letter-spacing:0; font-weight:600; font-size:0.7em; }
+body.beta .rotd-title { font-weight:600; }
+body.beta .rotd-cook-btn { background:var(--accent); color:#fff; }
+
+/* ── recipe detail ── */
+body.beta .detail-hero-b { background:var(--surface2); height:250px; }
+body.beta .detail-hero-b-placeholder { color:var(--text-faint); opacity:1; font-family:var(--font-display); }
+body.beta .detail-hero-b-overlay { background:linear-gradient(transparent, rgba(0,0,0,0.72)); padding:20px 18px 16px; }
+body.beta .detail-hero-b-cat { color:rgba(255,255,255,0.7); text-transform:none; letter-spacing:0; font-weight:600; font-size:0.7em; }
+body.beta .detail-hero-b-title { font-family:var(--font-display); font-weight:500; font-size:1.6em; letter-spacing:0; }
+body.beta .detail-hero-b-meta span { color:rgba(255,255,255,0.8); }
+body.beta .detail-hero-back { background:rgba(0,0,0,0.5); border-radius:10px; padding:7px 12px; display:inline-flex; align-items:center; gap:6px; }
+body.beta .detail-hero-weigh { background:rgba(0,0,0,0.5); border-radius:10px; }
+body.beta .detail-actions-b { justify-content:space-around; padding:12px 8px 8px; }
+body.beta .detail-action-b { gap:5px; }
+body.beta .detail-action-b-icon {
+  width:40px; height:40px; border-radius:10px; background:var(--glass);
+  border:1px solid var(--glass-border); color:var(--text-dim); font-size:1.15em;
+  transition:color 0.15s, background 0.15s;
+}
+body.beta .detail-action-b-icon:active { transform:scale(0.94); }
+body.beta .detail-action-b-icon.gold, body.beta .detail-action-b-icon.fav-active {
+  background:var(--accent-soft); border-color:var(--accent); color:var(--accent);
+}
+body.beta .detail-action-b-label { color:var(--text-faint); text-transform:none; letter-spacing:0; font-size:0.62em; font-weight:500; }
+body.beta .detail-section-title { color:var(--text-dim); text-transform:none; letter-spacing:0; font-weight:600; font-size:0.72em; border-bottom:none; padding:20px 18px 6px; }
+body.beta .ingredient-line { border-bottom-color:var(--glass-border); }
+body.beta .ingredient-line-dot { background:var(--text-faint); opacity:0.55; }
+body.beta .step-num { border-radius:50%; width:26px; height:26px; color:var(--text-dim); }
+body.beta .step-content { color:var(--text); }
+body.beta .timer-btn { background:var(--accent-soft); border:1px solid var(--accent); color:var(--accent); display:inline-flex; align-items:center; gap:6px; justify-content:center; }
+body.beta .timer-btn.running { background:var(--surface2); border-color:var(--glass-border); color:var(--text); }
+body.beta .timer-btn.alarm { background:rgba(224,96,79,0.14); border-color:var(--red); color:var(--red); animation:none; }
+body.beta .timer-reset { background:var(--glass); border-color:var(--glass-border); color:var(--text-dim); }
+body.beta .detail-rating-b-pip { background:var(--glass-border); border-radius:1px; }
+body.beta .detail-rating-b-pip.filled { background:var(--accent); }
+body.beta .detail-rating-b-label { color:var(--text-faint); }
+body.beta .detail-scale-b-btn, body.beta .scale-btn { border-radius:8px; }
+body.beta .detail-scale-b-btn.active, body.beta .scale-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+body.beta .swipe-btn { background:var(--glass); border:1px solid var(--glass-border); color:var(--text-dim); border-radius:8px; }
+body.beta .detail-delete-b { background:transparent; border:1px solid rgba(224,96,79,0.3); color:var(--red); border-radius:10px; }
+body.beta .converter-wrap, body.beta .converter-row { background:transparent; }
+body.beta .empty-icon { color:var(--text-faint); }
