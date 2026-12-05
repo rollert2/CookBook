@@ -16,6 +16,9 @@ window.ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   bell: '<path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.5 21a2 2 0 0 0 3 0"/>',
   chat: '<path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/>',
+  heart: '<path d="M12 20s-7.5-4.4-9.2-9.2C1.5 7.2 4.1 4 7.2 4c2 0 3.5 1 4.8 2.6C13.3 5 14.8 4 16.8 4c3.1 0 5.7 3.2 4.4 6.8C19.5 15.6 12 20 12 20z"/>',
+  message: '<path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+  shield: '<path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/>',
   shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>',
   zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.6 12.3a1.5 1.5 0 0 0 1.5 1.2h7.7a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/>',
@@ -133,4 +136,86 @@ window.timerLabel = function (kind, text) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBetaChrome);
   else applyBetaChrome();
+})();
+
+/* ═══ BETA: DISCOVER + COMMUNITY chrome (emoji → line icons, sentence-case labels) ═══ */
+(function () {
+  function stripEmojiPrefix(text) {
+    return (text || '').replace(/^(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]|\s)+/u, '').trim();
+  }
+
+  function setIcon(el, name, color) {
+    if (!el) return;
+    el.innerHTML = window.icon(name);
+    if (color) el.style.color = color;
+  }
+
+  function replacePrefixEmoji(el, name) {
+    if (!el) return;
+    var first = el.firstChild;
+    if (first && first.nodeType === 3) first.nodeValue = first.nodeValue.replace(/^\s*\S+[\s\uFE0F\u200D]*/, '');
+    var s = document.createElement('span');
+    s.innerHTML = window.icon(name);
+    s.style.marginRight = '5px';
+    el.insertBefore(s, el.firstChild);
+  }
+
+  function sentenceCaseLabel(el) {
+    if (!el) return;
+    el.style.textTransform = 'none';
+    el.style.letterSpacing = '0';
+    el.style.fontWeight = '600';
+    el.style.color = 'var(--text-faint)';
+  }
+
+  function applyBetaDiscoverCommunity() {
+    if (!window.isBeta()) return;
+
+    // Discover header
+    var dt = document.getElementById('discoverTitle');
+    if (dt) { dt.style.fontWeight = '600'; dt.style.letterSpacing = '0'; dt.innerHTML = window.icon('search') + ' Discover recipes'; }
+
+    // Seasonal ingredients label
+    var sl = document.getElementById('seasonalIngredientsLabel');
+    if (sl) { sentenceCaseLabel(sl); sl.innerHTML = window.icon('leaf') + ' In season now'; }
+
+    // Meal box icon
+    setIcon(document.getElementById('mealBoxIcon'), 'box', 'var(--accent)');
+
+    // Quick browse label + quiet text tiles (no emoji)
+    sentenceCaseLabel(document.getElementById('quickBrowseLabel'));
+    var qbtns = document.querySelectorAll('#discoverContent button[onclick^="showDiscoverQuickPicks"]');
+    qbtns.forEach(function (b) {
+      var emojiSpan = b.querySelector('span');
+      if (emojiSpan) emojiSpan.remove();
+      b.style.background = 'var(--surface)';
+      b.style.border = '1px solid var(--glass-border)';
+      b.style.borderRadius = 'var(--radius-sm)';
+      b.style.color = 'var(--text-dim)';
+      b.style.fontWeight = '500';
+      b.style.fontSize = '0.82em';
+      b.style.padding = '13px 8px';
+      var label = b.querySelector('span');
+      if (label) label.style.fontWeight = '500';
+    });
+
+    // Community header
+    var ct = document.getElementById('communityTitle');
+    if (ct) { ct.style.fontWeight = '600'; ct.style.letterSpacing = '0'; ct.innerHTML = window.icon('users') + ' Community'; }
+
+    var chatBtn = document.querySelector('#featuredContent button[onclick="openChat()"]');
+    if (chatBtn) replacePrefixEmoji(chatBtn, 'chat');
+    var postersBtn = document.getElementById('communityApprovedBtn');
+    if (postersBtn) replacePrefixEmoji(postersBtn, 'users');
+    var adminBtn = document.getElementById('communityAdminBtn');
+    if (adminBtn) replacePrefixEmoji(adminBtn, 'shield');
+
+    // Filter + sort chips: strip emoji
+    document.querySelectorAll('#featuredContent .sort-chip').forEach(function (c) {
+      c.textContent = stripEmojiPrefix(c.textContent);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBetaDiscoverCommunity);
+  else applyBetaDiscoverCommunity();
 })();

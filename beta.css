@@ -124,3 +124,28 @@ body.beta .swipe-btn { background:var(--glass); border:1px solid var(--glass-bor
 body.beta .detail-delete-b { background:transparent; border:1px solid rgba(224,96,79,0.3); color:var(--red); border-radius:10px; }
 body.beta .converter-wrap, body.beta .converter-row { background:transparent; }
 body.beta .empty-icon { color:var(--text-faint); }
+
+/* ── discover ── */
+body.beta .seasonal-card { background:var(--surface); border:1px solid var(--glass-border); box-shadow:none; }
+body.beta .seasonal-title { color:var(--text-dim); }
+body.beta .seasonal-chip { background:transparent; border:1px solid var(--glass-border); color:var(--text-dim); }
+body.beta .discover-search-wrap input { background:var(--surface); border-color:var(--glass-border); }
+body.beta .discover-search-btn { background:var(--accent); color:#fff; }
+body.beta .discover-result-card { background:var(--surface); border:1px solid var(--glass-border); box-shadow:none; }
+body.beta .discover-result-card:active { border-color:var(--accent); }
+body.beta .discover-thumb { background:var(--surface2); color:var(--text-faint); }
+body.beta .discover-site { color:var(--text-faint); text-transform:none; letter-spacing:0; font-weight:600; }
+body.beta .discover-title { font-weight:600; }
+
+/* ── community ── */
+body.beta .community-card { background:var(--surface); border:1px solid var(--glass-border); box-shadow:none; }
+body.beta .community-card-header { padding:12px 14px 10px; }
+body.beta .community-avatar { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+body.beta .community-card-img { background:var(--surface2); color:var(--text-faint); }
+body.beta .community-card-title { font-weight:600; }
+body.beta .community-card-cat { color:var(--text-faint); text-transform:none; letter-spacing:0; font-weight:600; }
+body.beta .community-card-meta { color:var(--text-faint); }
+body.beta .community-upvote-btn, body.beta .community-comment-btn { background:var(--glass); border:1px solid var(--glass-border); color:var(--text-dim); }
+body.beta .community-upvote-btn.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+body.beta .community-import-btn { background:var(--accent); color:#fff; }
+body.beta #featuredContent button[onclick="openCommunityPost()"] { background:var(--accent); color:#fff !important; }

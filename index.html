@@ -938,7 +938,7 @@
     <div id="seasonalCard" class="seasonal-card" style="display:none;"></div>
     <!-- Main AI search -->
     <div style="margin:14px 0 4px;">
-      <div style="font-size:1.1em;font-weight:800;margin-bottom:4px;">🔎 Discover Recipes</div>
+      <div id="discoverTitle" style="font-size:1.1em;font-weight:800;margin-bottom:4px;">🔎 Discover Recipes</div>
       <div style="font-size:0.82em;color:var(--text-dim);margin-bottom:12px;">Search by name, cuisine, or ingredient — or paste a URL to import any recipe.</div>
     </div>
     <div class="discover-search-wrap">
@@ -947,12 +947,12 @@
     </div>
     <!-- Seasonal ingredient spotlight -->
     <div id="seasonalIngredientsCard" style="margin:12px 0;padding:12px 14px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-sm);display:none;">
-      <div style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-faint);margin-bottom:8px;">🌿 In Season Now</div>
+      <div id="seasonalIngredientsLabel" style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-faint);margin-bottom:8px;">🌿 In Season Now</div>
       <div id="seasonalIngredientsChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
     </div>
     <!-- Meal box -->
     <div id="mealBoxCard" onclick="toggleMealBox()" style="margin:12px 0;padding:16px 14px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-sm);cursor:pointer;display:flex;align-items:center;gap:14px;">
-      <div style="font-size:2em;">🥡</div>
+      <div id="mealBoxIcon" style="font-size:2em;">🥡</div>
       <div style="flex:1;">
         <div style="font-weight:800;font-size:0.95em;">Meal Box</div>
         <div style="font-size:0.78em;color:var(--text-faint);line-height:1.5;margin-top:2px;">Curated meal box recipe cards. Browse and add any to your cookbook.</div>
@@ -962,7 +962,7 @@
     <div id="mealBoxSection" style="display:none;margin:0 0 10px;"></div>
     <!-- Quick browse categories -->
     <div style="margin:18px 0 6px;">
-      <div style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-faint);margin-bottom:10px;">Quick Browse</div>
+      <div id="quickBrowseLabel" style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-faint);margin-bottom:10px;">Quick Browse</div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
         <button onclick="showDiscoverQuickPicks('Breakfast','🌅')" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-sm);cursor:pointer;color:var(--text);font-family:inherit;">
           <span style="font-size:1.5em;">🌅</span><span style="font-size:0.78em;font-weight:600;">Breakfast</span>
@@ -1066,7 +1066,7 @@
   <div id="featuredContent" class="tab-page" style="display:none; padding-top:var(--header-height); padding-bottom:20px;">
     <!-- Community header -->
     <div style="padding:14px 16px 10px; display:flex; align-items:center; justify-content:space-between; background:var(--bg); border-bottom:1px solid var(--glass-border);">
-      <div style="font-size:1em;font-weight:800;letter-spacing:-0.3px;">🌍 Community</div>
+      <div id="communityTitle" style="font-size:1em;font-weight:800;letter-spacing:-0.3px;">🌍 Community</div>
       <div style="display:flex;gap:8px;align-items:center;">
         <button onclick="openChat()" style="position:relative;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);padding:7px 12px;border-radius:20px;font-size:0.78em;font-weight:600;cursor:pointer;font-family:inherit;">💬 Chat<span id="chatBtnDot" class="chat-unread-dot" style="top:-4px;right:-4px;"></span></button>
         <button onclick="openCommunityPost()" style="background:var(--gold);border:none;color:var(--bg);padding:7px 14px;border-radius:20px;font-size:0.8em;font-weight:700;cursor:pointer;font-family:inherit;">+ Share Recipe</button>
@@ -4257,7 +4257,7 @@
         }
         const blockedCount = results.length - filtered.length;
         const filteredNote = blockedCount > 0 ? '<div style="font-size:0.75em;color:var(--text-faint);padding:6px 4px 10px;">🚫 ' + blockedCount + ' result' + (blockedCount>1?'s':'') + ' hidden (previously failed to import)</div>' : '';
-        document.getElementById('discoverResults').innerHTML = filteredNote + filtered.map((r,i) => '<div class="discover-result-card" onclick="openPreview('+i+')" style="animation-delay:'+(i*0.04)+'s"><div class="discover-thumb">'+(r.thumbnail?'<img src="'+r.thumbnail+'">':'🍽️')+'</div><div class="discover-info"><div class="discover-site">'+r.site+'</div><div class="discover-title">'+r.title+'</div><div class="discover-snippet">'+r.snippet+'</div></div></div>').join('');
+        document.getElementById('discoverResults').innerHTML = filteredNote + filtered.map((r,i) => '<div class="discover-result-card" onclick="openPreview('+i+')" style="animation-delay:'+(i*0.04)+'s"><div class="discover-thumb">'+(r.thumbnail?'<img src="'+r.thumbnail+'">':(isBeta()?window.icon('utensils'):'🍽️')+'</div><div class="discover-info"><div class="discover-site">'+r.site+'</div><div class="discover-title">'+r.title+'</div><div class="discover-snippet">'+r.snippet+'</div></div></div>').join('');
         window._discoverResults = filtered;
       })
       .catch(err => { document.getElementById('discoverStatus').style.display = 'none'; document.getElementById('discoverResults').innerHTML = '<div class="discover-empty">❌ ' + err.message + '</div>'; });
@@ -7684,7 +7684,7 @@
     }
     const pendingBadge = isPending ? '<span style="display:inline-block;background:var(--gold-dim);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:2px 8px;font-size:0.65em;font-weight:700;margin-left:6px;vertical-align:middle;">⏳ Pending</span>' : '';
     const commentCount = p._commentCount || 0;
-    const commentLabel = commentCount > 0 ? '💬 ' + commentCount : '💬';
+    const commentLabel = (isBeta() ? window.icon('message') : '💬') + (commentCount > 0 ? ' ' + commentCount : '');
     const countSpan = '<span id="upvote-count-'+p.id+'"'+(currentUser === owner && !isPending ? ' onclick="showCommunityUpvoters(\''+p.id+'\')" title="See who liked" style="cursor:pointer;text-decoration:underline dotted;"' : '')+'>'+(p.upvotes||0)+'</span>';
     const upvoteDisabled = isPending ? ' disabled style="opacity:0.5;cursor:default;"' : '';
     return '<div class="community-card" id="cpost-'+p.id+'"'+(isPending?' style="border:1px solid var(--gold);background:var(--gold-dim);"':'')+'>' +
@@ -7692,12 +7692,12 @@
       imgHtml +
       '<div class="community-card-body"><div class="community-card-cat">'+escapeHtml(p.category||'General')+'</div>' +
       '<div class="community-card-title" onclick="openCommunityDetail(\''+p.id+'\',\'recipe\')" style="cursor:pointer;">'+escapeHtml(p.title)+'</div>' +
-      (p.cook_time ? '<div class="community-card-meta">⏱ '+escapeHtml(p.cook_time)+(p.servings ? ' · 👤 '+escapeHtml(p.servings) : '')+'</div>' : '') + '</div>' +
+      (p.cook_time ? '<div class="community-card-meta">' + (isBeta() ? window.icon('clock') + ' ' : '⏱ ') + escapeHtml(p.cook_time) + (p.servings ? ' · ' + (isBeta() ? window.icon('users') + ' ' : '👤 ') + escapeHtml(p.servings) : '') + '</div>' : '') + '</div>' +
       attemptHtml +
       '<div class="community-card-actions">' +
-        '<button class="community-upvote-btn" id="upvote-'+p.id+'" onclick="toggleCommunityUpvote(\''+p.id+'\',this)" ontouchstart="startUpvoteLongPress(event,this,\''+p.id+'\')" ontouchend="cancelUpvoteLongPress(this)" ontouchmove="cancelUpvoteLongPress(this)" oncontextmenu="event.preventDefault();showCommunityUpvoters(\''+p.id+'\');return false;" data-owner="'+escapeHtml(owner)+'"'+upvoteDisabled+'>👍 '+countSpan+'</button>' +
+        '<button class="community-upvote-btn" id="upvote-'+p.id+'" onclick="toggleCommunityUpvote(\''+p.id+'\',this)" ontouchstart="startUpvoteLongPress(event,this,\''+p.id+'\')" ontouchend="cancelUpvoteLongPress(this)" ontouchmove="cancelUpvoteLongPress(this)" oncontextmenu="event.preventDefault();showCommunityUpvoters(\''+p.id+'\');return false;" data-owner="'+escapeHtml(owner)+'"'+upvoteDisabled+'>' + (isBeta() ? window.icon('heart') + ' ' : '👍 ') + countSpan + '</button>' +
         '<button class="community-comment-btn" id="comm-comment-btn-'+p.id+'" onclick="openCommunityDetail(\''+p.id+'\',\'comments\')"'+upvoteDisabled+'>'+commentLabel+'</button>' +
-        '<button class="community-import-btn" onclick="importCommunityRecipe(\''+p.id+'\')"'+upvoteDisabled+'>+ Add</button>' +
+        '<button class="community-import-btn" onclick="importCommunityRecipe(\''+p.id+'\')"'+upvoteDisabled+'>' + (isBeta() ? window.icon('plus') + ' Add' : '+ Add') + '</button>' +
       '</div></div>';
   }
 
@@ -8715,7 +8715,7 @@
     const picks = DISCOVER_QUICK_PICKS[category] || [];
     el.style.display = 'block';
     el.innerHTML =
-      '<div style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:8px;">' + emoji + ' Popular ' + category + ' Recipes</div>' +
+      '<div style="' + (isBeta() ? 'font-size:0.72em;font-weight:600;color:var(--text-faint);margin-bottom:8px;' : 'font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:8px;') + '">' + (isBeta() ? 'Popular ' + category + ' recipes' : emoji + ' Popular ' + category + ' Recipes') + '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:7px;">' +
       picks.map(p =>
         '<button onclick="quickPickSearch(\''+escapeHtml(p)+'\')" style="padding:7px 12px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);font-size:0.78em;cursor:pointer;font-family:inherit;font-weight:500;">' + p + '</button>'
@@ -8772,7 +8772,7 @@
       const alreadyHave = allRecipes.some(ur => ur.title === r.title);
       const actionBtn = alreadyHave
         ? '<button style="width:100%;padding:9px;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-faint);border-radius:var(--radius-sm);font-size:0.75em;font-weight:600;cursor:default;font-family:inherit;">✓ In your cookbook</button>'
-        : '<button onclick="importMealBoxRecipe(' + i + ')" style="width:100%;padding:9px;background:var(--gold);color:var(--bg);border:none;border-radius:var(--radius-sm);font-size:0.75em;font-weight:700;cursor:pointer;font-family:inherit;">+ Add to Cookbook</button>';
+        : '<button onclick="importMealBoxRecipe(' + i + ')" style="width:100%;padding:9px;background:' + (isBeta() ? 'var(--accent)' : 'var(--gold)') + ';color:' + (isBeta() ? '#fff' : 'var(--bg)') + ';border:none;border-radius:var(--radius-sm);font-size:0.75em;font-weight:700;cursor:pointer;font-family:inherit;">' + (isBeta() ? window.icon('plus') + ' Add to Cookbook' : '+ Add to Cookbook') + '</button>';
       const removeBtn = isAdmin ? '<button onclick="removeMealBoxRecipe(\'' + r.mealBoxId + '\')" style="width:100%;padding:7px;background:rgba(224,85,85,0.1);border:1px solid rgba(224,85,85,0.3);color:var(--red);border-radius:var(--radius-sm);font-size:0.72em;font-weight:600;cursor:pointer;margin-top:4px;font-family:inherit;">Remove</button>' : '';
       return '<div class="glass-card" style="animation-delay:' + (i*0.025) + 's;cursor:default;">' +
         '<div class="card-img-wrap">' + imgContent + '</div>' +
@@ -10478,7 +10478,7 @@ ${text}`;
     card.style.display = 'block';
 
     // Build suggestion buttons in a grid
-    const suggestionsHtml = '<div style="margin-top:12px;"><div style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-faint);margin-bottom:6px;">Try These</div>' +
+    const suggestionsHtml = '<div style="margin-top:12px;"><div style="' + (isBeta() ? 'font-size:0.72em;font-weight:600;color:var(--text-faint);margin-bottom:6px;' : 'font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-faint);margin-bottom:6px;') + '">' + (isBeta() ? 'Try these' : 'Try These') + '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
       active.terms.map(t =>
         '<div onclick="discoverSearch(\'' + t.replace(/'/g, "\\'") + '\')" style="padding:10px 12px;background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius-sm);font-size:0.78em;color:var(--text);cursor:pointer;text-align:center;font-weight:500;">' + t + '</div>'
@@ -10488,7 +10488,7 @@ ${text}`;
     // Build "In Your Cookbook" section with larger recipe cards
     const myMatchesHtml2 = myMatches.length > 0
       ? '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--glass-border);">' +
-        '<div style="font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:8px;">In Your Cookbook</div>' +
+        '<div style="' + (isBeta() ? 'font-size:0.72em;font-weight:600;color:var(--text-faint);margin-bottom:8px;' : 'font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:8px;') + '">' + (isBeta() ? 'In your cookbook' : 'In Your Cookbook') + '</div>' +
         '<div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;">' +
         myMatches.map(r => {
           const idx = allRecipes.indexOf(r);
