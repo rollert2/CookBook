@@ -4257,7 +4257,7 @@
         }
         const blockedCount = results.length - filtered.length;
         const filteredNote = blockedCount > 0 ? '<div style="font-size:0.75em;color:var(--text-faint);padding:6px 4px 10px;">🚫 ' + blockedCount + ' result' + (blockedCount>1?'s':'') + ' hidden (previously failed to import)</div>' : '';
-        document.getElementById('discoverResults').innerHTML = filteredNote + filtered.map((r,i) => '<div class="discover-result-card" onclick="openPreview('+i+')" style="animation-delay:'+(i*0.04)+'s"><div class="discover-thumb">'+(r.thumbnail?'<img src="'+r.thumbnail+'">':(isBeta()?window.icon('utensils'):'🍽️')+'</div><div class="discover-info"><div class="discover-site">'+r.site+'</div><div class="discover-title">'+r.title+'</div><div class="discover-snippet">'+r.snippet+'</div></div></div>').join('');
+        document.getElementById('discoverResults').innerHTML = filteredNote + filtered.map((r,i) => '<div class="discover-result-card" onclick="openPreview('+i+')" style="animation-delay:'+(i*0.04)+'s"><div class="discover-thumb">'+(r.thumbnail?'<img src="'+r.thumbnail+'">':(isBeta()?window.icon('utensils'):'🍽️'))+'</div><div class="discover-info"><div class="discover-site">'+r.site+'</div><div class="discover-title">'+r.title+'</div><div class="discover-snippet">'+r.snippet+'</div></div></div>').join('');
         window._discoverResults = filtered;
       })
       .catch(err => { document.getElementById('discoverStatus').style.display = 'none'; document.getElementById('discoverResults').innerHTML = '<div class="discover-empty">❌ ' + err.message + '</div>'; });
