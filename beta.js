@@ -219,3 +219,68 @@ window.timerLabel = function (kind, text) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBetaDiscoverCommunity);
   else applyBetaDiscoverCommunity();
 })();
+
+/* ═══ BETA: PANTRY + PLANNER chrome ═══ */
+(function () {
+  function stripEmojiPrefix(text) {
+    return (text || '').replace(/^(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]|\s)+/u, '').trim();
+  }
+  function setIcon(el, name, color) {
+    if (!el) return;
+    el.innerHTML = window.icon(name);
+    if (color) el.style.color = color;
+  }
+  function replacePrefixEmoji(el, name) {
+    if (!el) return;
+    var first = el.firstChild;
+    if (first && first.nodeType === 3) first.nodeValue = first.nodeValue.replace(/^\s*\S+[\s\uFE0F\u200D]*/, '');
+    var s = document.createElement('span');
+    s.innerHTML = window.icon(name);
+    s.style.marginRight = '5px';
+    el.insertBefore(s, el.firstChild);
+  }
+  function stripElEmoji(el) {
+    if (!el) return;
+    var first = el.firstChild;
+    if (first && first.nodeType === 3) first.nodeValue = stripEmojiPrefix(first.nodeValue);
+  }
+  function sentenceCaseLabel(el) {
+    if (!el) return;
+    el.style.textTransform = 'none';
+    el.style.letterSpacing = '0';
+    el.style.fontWeight = '600';
+    el.style.color = 'var(--text-faint)';
+  }
+
+  function applyBetaPantryPlanner() {
+    if (!window.isBeta()) return;
+
+    stripElEmoji(document.getElementById('pantryTabPersonal'));
+
+    var online = document.getElementById('pantryOnlineLabel');
+    if (online) { sentenceCaseLabel(online); online.innerHTML = window.icon('globe') + ' Recipes online'; }
+    var cb = document.getElementById('pantryCookbookLabel');
+    if (cb) { sentenceCaseLabel(cb); cb.innerHTML = window.icon('book') + ' From your cookbook'; }
+
+    replacePrefixEmoji(document.querySelector('#pantryContent button[onclick="openPantryInvite()"]'), 'users');
+    replacePrefixEmoji(document.querySelector('#pantryContent button[onclick="openPantryRename()"]'), 'pencil');
+    stripElEmoji(document.querySelector('#pantryContent button[onclick="openPantryLeave()"]'));
+
+    var pt = document.getElementById('plannerTitle');
+    if (pt) { pt.style.fontWeight = '600'; pt.style.letterSpacing = '0'; pt.innerHTML = window.icon('calendar') + ' Meal planner'; }
+    var ps = document.getElementById('plannerSummaryLabel');
+    if (ps) { sentenceCaseLabel(ps); ps.textContent = 'Week summary'; }
+
+    replacePrefixEmoji(document.querySelector('#plannerContent button[onclick="openMealPrepPanel()"]'), 'box');
+    stripElEmoji(document.querySelector('#plannerContent button[onclick="openLeftoversPanel()"]'));
+    replacePrefixEmoji(document.querySelector('#plannerContent button[onclick="openPlannerTemplates()"]'), 'book');
+    var sh = document.querySelector('#plannerContent button[onclick="shufflePlanner()"]');
+    if (sh) setIcon(sh, 'shuffle', 'var(--text-dim)');
+
+    replacePrefixEmoji(document.querySelector('#plannerContent button[onclick="addPlannerShopAll()"]'), 'cart');
+    replacePrefixEmoji(document.querySelector('#plannerContent button[onclick="exportMealPlanText()"]'), 'share');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBetaPantryPlanner);
+  else applyBetaPantryPlanner();
+})();

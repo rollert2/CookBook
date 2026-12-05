@@ -149,3 +149,6 @@ body.beta .community-upvote-btn, body.beta .community-comment-btn { background:v
 body.beta .community-upvote-btn.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
 body.beta .community-import-btn { background:var(--accent); color:#fff; }
 body.beta #featuredContent button[onclick="openCommunityPost()"] { background:var(--accent); color:#fff !important; }
+
+/* ── pantry + planner ── */
+body.beta #pantrySearchAllBtn, body.beta button[onclick="addPlannerShopAll()"] { background:var(--accent); color:#fff !important; }
