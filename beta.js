@@ -23,6 +23,7 @@ window.ICONS = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.3-1 .8-1 1.7"/><path d="M12 17h.01"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>',
   zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.6 12.3a1.5 1.5 0 0 0 1.5 1.2h7.7a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/>',
@@ -368,4 +369,91 @@ window.timerLabel = function (kind, text) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBetaProfileAdd);
   else applyBetaProfileAdd();
+})();
+
+/* ═══ BETA: SETTINGS + ADMIN MODALS ═══ */
+(function () {
+  function stripEmojiPrefix(text) {
+    return (text || '').replace(/^(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]|\s)+/u, '').trim();
+  }
+  function replacePrefixEmoji(el, name) {
+    if (!el) return;
+    var first = el.firstChild;
+    if (first && first.nodeType === 3) first.nodeValue = first.nodeValue.replace(/^\s*\S+[\s\uFE0F\u200D]*/, '');
+    var s = document.createElement('span');
+    s.innerHTML = window.icon(name);
+    s.style.marginRight = '5px';
+    el.insertBefore(s, el.firstChild);
+  }
+  function stripEl(el) {
+    if (!el) return;
+    var first = el.firstChild;
+    if (first && first.nodeType === 3) first.nodeValue = stripEmojiPrefix(first.nodeValue);
+  }
+  function stripLastTextEmoji(el) {
+    if (!el) return;
+    for (var n = el.childNodes.length - 1; n >= 0; n--) {
+      var node = el.childNodes[n];
+      if (node.nodeType === 3) { node.nodeValue = stripEmojiPrefix(node.nodeValue); break; }
+    }
+  }
+  function sentenceTitle(el) {
+    if (!el) return;
+    stripEl(el);
+    el.style.textTransform = 'none';
+    el.style.letterSpacing = '0';
+    el.style.fontWeight = '600';
+  }
+
+  function applyBetaSettingsAdmin() {
+    if (!window.isBeta()) return;
+
+    // Modal headers
+    var sh = document.querySelector('#settingsModal .modal-header h2');
+    if (sh) sh.innerHTML = window.icon('gear') + ' Settings';
+    var ah = document.querySelector('#adminModal .modal-header h2');
+    if (ah) { ah.innerHTML = window.icon('shield') + ' Admin'; ah.style.color = 'var(--red)'; }
+
+    // Section titles (strip emoji + sentence-case)
+    document.querySelectorAll('#settingsModal .settings-section-title, #adminModal .admin-section-title').forEach(sentenceTitle);
+
+    // Go Pro label (star icon) + remaining settings row labels (strip)
+    replacePrefixEmoji(document.getElementById('settingsProLabel'), 'star');
+    document.querySelectorAll('#settingsModal .settings-row-label').forEach(function (l) { if (l.id !== 'settingsProLabel') stripEl(l); });
+
+    // Theme select options
+    document.querySelectorAll('#settingTheme option').forEach(function (o) { o.textContent = stripEmojiPrefix(o.textContent); });
+
+    // Allergy filter label + checkboxes
+    document.querySelectorAll('#allergyCheckboxes label').forEach(stripLastTextEmoji);
+
+    // Account security
+    stripEl(document.querySelector('#accountSecurityBanner > div'));
+    replacePrefixEmoji(document.querySelector('#accountSecurityBanner button[onclick="openSecureAccountSheet()"]'), 'shield');
+    replacePrefixEmoji(document.getElementById('settingsChangePasswordBtn'), 'lock');
+    replacePrefixEmoji(document.getElementById('settingsChangeEmailBtn'), 'mail');
+    stripEl(document.querySelector('#deletionStatusWrap > div'));
+    stripEl(document.querySelector('#deletionStatusWrap button[onclick="cancelDeletionFromSettings()"]'));
+
+    // Admin: timer tone buttons
+    document.querySelectorAll('#adminModal .admin-tone-btn > div:first-child').forEach(stripEl);
+
+    // Admin action buttons
+    replacePrefixEmoji(document.querySelector('#adminModal button[onclick="previewCurrentTone()"]'), 'bell');
+    stripEl(document.querySelector('#adminModal button[onclick="saveAdminTone()"]'));
+    stripEl(document.querySelector('#adminModal button[onclick="publishBroadcast()"]'));
+    replacePrefixEmoji(document.querySelector('#adminModal button[onclick="clearBroadcast()"]'), 'trash');
+    stripEl(document.querySelector('#adminModal button[onclick="saveAppSettings()"]'));
+    stripEl(document.querySelector('#adminModal button[onclick="exportUsersCSV()"]'));
+    replacePrefixEmoji(document.querySelector('#adminModal button[onclick="adminCleanupOrphanedRecipes()"]'), 'trash');
+    stripEl(document.querySelector('#adminModal button[onclick="adminCleanupOldNotifications()"]'));
+    stripEl(document.querySelector('#adminModal button[onclick="adminClearCache()"]'));
+
+    // Achievement unlocker buttons
+    document.querySelectorAll('#adminAchievementUnlockerSection .btn-secondary').forEach(stripEl);
+    replacePrefixEmoji(document.querySelector('#adminModal button[onclick="adminResetAllAchievements()"]'), 'trash');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBetaSettingsAdmin);
+  else applyBetaSettingsAdmin();
 })();
