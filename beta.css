@@ -152,3 +152,11 @@ body.beta #featuredContent button[onclick="openCommunityPost()"] { background:va
 
 /* ── pantry + planner ── */
 body.beta #pantrySearchAllBtn, body.beta button[onclick="addPlannerShopAll()"] { background:var(--accent); color:#fff !important; }
+
+/* ── primary buttons (global beta fix: accent bg + white text, no dark-on-accent) ── */
+body.beta .btn-primary { background:var(--accent); color:#fff; }
+body.beta button[style*="background:var(--gold)"][style*="color:var(--bg)"] { background:var(--accent) !important; color:#fff !important; }
+
+/* ── bottom nav add button -> accent FAB ── */
+body.beta #navAdd .nav-icon { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--accent); color:#fff; font-size:1.15em; }
+body.beta #navAdd { color:var(--accent); }

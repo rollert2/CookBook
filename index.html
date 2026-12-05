@@ -1067,8 +1067,9 @@
     <!-- Community header -->
     <div style="padding:14px 16px 10px; display:flex; align-items:center; justify-content:space-between; background:var(--bg); border-bottom:1px solid var(--glass-border);">
       <div id="communityTitle" style="font-size:1em;font-weight:800;letter-spacing:-0.3px;">🌍 Community</div>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end;flex-wrap:wrap;">
         <button onclick="openChat()" style="position:relative;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);padding:7px 12px;border-radius:20px;font-size:0.78em;font-weight:600;cursor:pointer;font-family:inherit;">💬 Chat<span id="chatBtnDot" class="chat-unread-dot" style="top:-4px;right:-4px;"></span></button>
+        <button onclick="openMessaging(null)" style="position:relative;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);padding:7px 12px;border-radius:20px;font-size:0.78em;font-weight:600;cursor:pointer;font-family:inherit;">📩 Messages</button>
         <button onclick="openCommunityPost()" style="background:var(--gold);border:none;color:var(--bg);padding:7px 14px;border-radius:20px;font-size:0.8em;font-weight:700;cursor:pointer;font-family:inherit;">+ Share Recipe</button>
         <button id="communityApprovedBtn" style="display:none;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);padding:7px 12px;border-radius:20px;font-size:0.78em;font-weight:600;cursor:pointer;font-family:inherit;" onclick="openApprovedPosters()">👥 Posters</button>
         <button id="communityAdminBtn" style="display:none;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-dim);padding:7px 12px;border-radius:20px;font-size:0.78em;font-weight:600;cursor:pointer;font-family:inherit;position:relative;" onclick="toggleCommunityAdminMode()">🛡 Admin<span id="communityPendingBadge" style="display:none;position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:10px;min-width:18px;height:18px;font-size:0.7em;font-weight:800;line-height:18px;text-align:center;padding:0 5px;"></span></button>
@@ -1508,9 +1509,9 @@
     <div class="ai-result" id="followResult" style="margin:0 16px 6px;display:none;"></div>
     <!-- Following list + activity (single view) -->
     <div id="profileTab_friends" style="display:block;">
-      <div style="padding:6px 18px 4px;font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);">Following</div>
+      <div id="profileFollowingLabel" style="padding:6px 18px 4px;font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);">Following</div>
       <div id="followingListFull" style="padding:0 16px 10px;"></div>
-      <div style="padding:8px 18px 4px;font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);">Friends Activity</div>
+      <div id="profileActivityLabel" style="padding:8px 18px 4px;font-size:0.65em;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);">Friends Activity</div>
       <div id="activityFeedList" style="padding:0 16px 20px;"></div>
     </div>
     <!-- Hidden elements needed by existing code -->

@@ -19,6 +19,10 @@ window.ICONS = {
   heart: '<path d="M12 20s-7.5-4.4-9.2-9.2C1.5 7.2 4.1 4 7.2 4c2 0 3.5 1 4.8 2.6C13.3 5 14.8 4 16.8 4c3.1 0 5.7 3.2 4.4 6.8C19.5 15.6 12 20 12 20z"/>',
   message: '<path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
   shield: '<path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/>',
+  camera: '<path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.3-1 .8-1 1.7"/><path d="M12 17h.01"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>',
   zap: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.6 12.3a1.5 1.5 0 0 0 1.5 1.2h7.7a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/>',
@@ -283,4 +287,85 @@ window.timerLabel = function (kind, text) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBetaPantryPlanner);
   else applyBetaPantryPlanner();
+})();
+
+/* ═══ BETA: PROFILE + ADD MODAL + COMMUNITY MESSAGES ═══ */
+(function () {
+  function setIcon(el, name, color) {
+    if (!el) return;
+    el.innerHTML = window.icon(name);
+    if (color) el.style.color = color;
+  }
+  function replacePrefixEmoji(el, name) {
+    if (!el) return;
+    var first = el.firstChild;
+    if (first && first.nodeType === 3) first.nodeValue = first.nodeValue.replace(/^\s*\S+[\s\uFE0F\u200D]*/, '');
+    var s = document.createElement('span');
+    s.innerHTML = window.icon(name);
+    s.style.marginRight = '5px';
+    el.insertBefore(s, el.firstChild);
+  }
+  function sentenceCaseLabel(el) {
+    if (!el) return;
+    el.style.textTransform = 'none';
+    el.style.letterSpacing = '0';
+    el.style.fontWeight = '600';
+    el.style.color = 'var(--text-faint)';
+  }
+  function restyleAddCard(card, iconName, titleText) {
+    if (!card) return;
+    card.style.background = 'var(--surface)';
+    card.style.border = '1px solid var(--glass-border)';
+    var iconDiv = card.firstElementChild;
+    if (iconDiv) { iconDiv.innerHTML = window.icon(iconName); iconDiv.style.color = 'var(--accent)'; }
+    var title = card.children[1] && card.children[1].children[0];
+    if (title) { title.textContent = titleText; title.style.color = 'var(--text)'; title.style.fontWeight = '600'; }
+    var chevron = card.children[2];
+    if (chevron) chevron.style.color = 'var(--text-faint)';
+  }
+
+  function applyBetaProfileAdd() {
+    if (!window.isBeta()) return;
+
+    // Profile header icon buttons
+    setIcon(document.querySelector('#profileModal .icon-btn[title="App Tour"]'), 'help');
+    setIcon(document.querySelector('#profileModal .icon-btn[title="Settings"]'), 'gear');
+    setIcon(document.querySelector('#profileModal #adminPanelBtnWrap .icon-btn'), 'shield', 'var(--red)');
+
+    // Profile action buttons (Nutrition, Streaks, Stats, Showcase, Achievements)
+    var actIcons = ['leaf', 'flame', 'clock', 'globe', 'star'];
+    var actionBtns = document.querySelectorAll('#profileModal .detail-action-b-icon');
+    actionBtns.forEach(function (el, i) { if (actIcons[i]) setIcon(el, actIcons[i]); });
+
+    // Edit Profile button
+    replacePrefixEmoji(document.querySelector('#profileModal button[onclick="openEditProfileModal()"]'), 'pencil');
+
+    // Notifications title
+    var notifTitle = document.querySelector('#profileModal .profile-section-title');
+    if (notifTitle) { notifTitle.style.textTransform = 'none'; notifTitle.style.letterSpacing = '0'; notifTitle.innerHTML = window.icon('bell') + ' Notifications'; }
+
+    // Section labels
+    var fl = document.getElementById('profileFollowingLabel');
+    if (fl) { sentenceCaseLabel(fl); fl.textContent = 'Following'; }
+    var al = document.getElementById('profileActivityLabel');
+    if (al) { sentenceCaseLabel(al); al.textContent = 'Friends activity'; }
+
+    // Add modal title
+    var addTitle = document.querySelector('#syncModal .modal-header h2');
+    if (addTitle) { addTitle.textContent = 'Add recipe'; addTitle.style.fontFamily = 'var(--font-display)'; }
+
+    // Add mode cards
+    restyleAddCard(document.querySelector('#syncModal [onclick="switchSyncTab(\'scan\')"]'), 'camera', 'Scan a recipe');
+    restyleAddCard(document.querySelector('#syncModal [onclick="switchSyncTab(\'manual\')"]'), 'pencil', 'Create manually');
+    restyleAddCard(document.querySelector('#syncModal [onclick="switchSyncTab(\'url\')"]'), 'link', 'Import from URL');
+
+    // Manual add photo button
+    replacePrefixEmoji(document.querySelector('#syncModal button[onclick*="manualPhotoInput"]'), 'camera');
+
+    // Community Messages button (person-to-person DMs)
+    replacePrefixEmoji(document.querySelector('#featuredContent button[onclick="openMessaging(null)"]'), 'mail');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBetaProfileAdd);
+  else applyBetaProfileAdd();
 })();
