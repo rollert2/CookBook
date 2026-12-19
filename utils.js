@@ -47,3 +47,20 @@ function debouncedSearch() {
   clearTimeout(_searchDebounceTimer);
   _searchDebounceTimer = setTimeout(renderRecipes, 180);
 }
+
+// Animates every element with a data-count attribute from 0 up to its value.
+function animateCounters(scope) {
+  const root = scope || document;
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const target = Math.max(0, parseFloat(el.getAttribute('data-count')) || 0);
+    if (typeof anime === 'undefined') { el.textContent = Math.round(target); return; }
+    const state = { n: 0 };
+    anime({
+      targets: state,
+      n: target,
+      duration: 700,
+      easing: 'easeOutCubic',
+      update: () => { el.textContent = Math.round(state.n); }
+    });
+  });
+}

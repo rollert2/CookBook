@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="beta.css">
   <script src="beta.js"></script>
+  <script src="anime.min.js"></script>
   <style>
     /* ── TRANSITIONS ── */
     .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:200; overflow-y:auto; opacity:0; transform:translateX(100%); transition:opacity 0.15s ease, transform 0.15s ease; }
@@ -3982,11 +3983,12 @@
           '<div class="profile-username">' + (pro ? '⭐ ' : '') + currentUser + '</div>' +
           bioHtml +
           '<div class="profile-stats">' +
-          '<div class="profile-stat" onclick="closeProfileAnimated();setTimeout(()=>{switchTab(\'recipes\');},200);" style="cursor:pointer;"><div class="profile-stat-num">' + stats.recipeCount + '</div><div class="profile-stat-label">Recipes</div></div>' +
-          '<div class="profile-stat" onclick="closeProfileAnimated();setTimeout(()=>{switchTab(\'recipes\');showFavsOnly=true;renderRecipes();},200);" style="cursor:pointer;"><div class="profile-stat-num">' + stats.favCount + '</div><div class="profile-stat-label">Favourites</div></div>' +
-          '<div class="profile-stat"><div class="profile-stat-num">' + following.length + '</div><div class="profile-stat-label">Following</div></div>' +
+          '<div class="profile-stat" onclick="closeProfileAnimated();setTimeout(()=>{switchTab(\'recipes\');},200);" style="cursor:pointer;"><div class="profile-stat-num" data-count="' + stats.recipeCount + '">0</div><div class="profile-stat-label">Recipes</div></div>' +
+          '<div class="profile-stat" onclick="closeProfileAnimated();setTimeout(()=>{switchTab(\'recipes\');showFavsOnly=true;renderRecipes();},200);" style="cursor:pointer;"><div class="profile-stat-num" data-count="' + stats.favCount + '">0</div><div class="profile-stat-label">Favourites</div></div>' +
+          '<div class="profile-stat"><div class="profile-stat-num" data-count="' + following.length + '">0</div><div class="profile-stat-label">Following</div></div>' +
           '<div class="profile-stat" id="streakStat" style="display:none;"><div class="profile-stat-num" id="streakNum" style="color:var(--gold);">🔥0</div><div class="profile-stat-label">Streak</div></div>' +
           '</div>';
+      animateCounters(hero);
       });
       // Update settings avatar preview
       const settingsAvatar = document.getElementById('settingsAvatarPreview');
@@ -5944,8 +5946,9 @@
         ['🚫 Blocked domains', blockedDomains],
       ].map(([label, val]) =>
         '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--glass-border);font-size:0.88em;">' +
-        '<span style="color:var(--text-dim);">' + label + '</span><span style="font-weight:700;">' + val + '</span></div>'
+        '<span style="color:var(--text-dim);">' + label + '</span><span style="font-weight:700;" data-count="' + val + '">0</span></div>'
       ).join('');
+      animateCounters(el);
     } catch(e) { el.innerHTML = '<div style="color:var(--red);font-size:0.82em;">Failed to load stats</div>'; }
   }
 
